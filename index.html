@@ -4,12 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shared Queue — JustCall Sales Dialer</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
 body {
   font-family: 'Inter', sans-serif;
   background: #f8f7f4;
@@ -20,7 +18,6 @@ body {
   align-items: flex-start;
   justify-content: center;
 }
-
 .wrap {
   width: 100%;
   max-width: 660px;
@@ -30,9 +27,7 @@ body {
   border: 1px solid rgba(0,0,0,0.08);
   box-shadow: 0 2px 16px rgba(0,0,0,0.05);
 }
-
 .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-
 .step-pill {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 12px; border-radius: 100px;
@@ -44,9 +39,7 @@ body {
 .step-pill.active { background: #fff; color: #1a1a18; border-color: rgba(0,0,0,0.28); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,0.18); flex-shrink: 0; }
 .step-pill.active .dot { background: #1d9e75; }
-
 #scene { min-height: 280px; }
-
 .nav-row { display: flex; gap: 10px; margin-top: 16px; }
 .nav-btn {
   padding: 7px 16px; border-radius: 8px;
@@ -56,7 +49,6 @@ body {
 }
 .nav-btn:hover { background: #f1efe8; }
 .nav-btn:disabled { opacity: 0.35; cursor: default; }
-
 .agent-card {
   background: #fff; border: 1px solid rgba(0,0,0,0.09);
   border-radius: 12px; padding: 12px 14px; width: 140px; flex-shrink: 0;
@@ -68,7 +60,6 @@ body {
 }
 .agent-name { font-size: 13px; font-weight: 500; }
 .agent-sub  { font-size: 11px; color: #888780; margin-top: 2px; }
-
 .queue-panel {
   background: #fff; border: 1px solid rgba(0,0,0,0.09);
   border-radius: 12px; overflow: hidden; flex: 1;
@@ -79,13 +70,12 @@ body {
   display: flex; align-items: center; gap: 6px;
 }
 .queue-body { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
-
 .contact-card {
   background: #fff; border: 1px solid rgba(0,0,0,0.09);
   border-radius: 8px; padding: 9px 11px;
   display: flex; align-items: center; gap: 9px;
 }
-.contact-card.locked { border-color: #1d9e75; }
+.contact-card.locked { border-color: #1d9e75; border-width: 1.5px; }
 .c-avatar {
   width: 26px; height: 26px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -100,23 +90,22 @@ body {
   padding: 2px 7px; border-radius: 100px;
   white-space: nowrap; flex-shrink: 0;
 }
-
 .info-bar {
   margin-top: 12px; display: flex; align-items: flex-start; gap: 8px;
-  padding: 10px 12px; border-radius: 8px; font-size: 12px;
+  padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.5;
 }
 .info-bar.amber { background: #faeeda; color: #633806; }
 .info-bar.green { background: #e1f5ee; color: #085041; }
 .info-bar.gray  { background: #f1efe8; color: #444441; }
 .info-bar-title { font-weight: 500; margin-bottom: 5px; }
 .info-bar ul { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.info-bar ul li::before { content: "→ "; }
-
+.info-bar ul li { display: flex; gap: 6px; }
+.info-bar ul li::before { content: "→"; flex-shrink: 0; }
 .row-group { display: flex; gap: 14px; align-items: flex-start; }
 .section-label { font-size: 11px; color: #888780; font-weight: 500; margin-bottom: 6px; }
 .scene-desc { font-size: 13px; color: #5f5e5a; margin-bottom: 14px; max-width: 520px; line-height: 1.5; }
-
-.arrow-pulse { font-size: 18px; color: #888780; animation: arrowPulse 1.4s ease-in-out infinite; }
+.arrow-pulse { font-size: 18px; color: #888780; animation: arrowPulse 1.4s ease-in-out infinite; display: inline-block; }
+.icon { display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
 
 @keyframes arrowPulse  { 0%,100%{opacity:0.35} 50%{opacity:1} }
 @keyframes slideLeft   { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
@@ -138,8 +127,8 @@ body {
   </div>
   <div id="scene"></div>
   <div class="nav-row">
-    <button class="nav-btn" id="btn-prev" onclick="prev()">← Prev</button>
-    <button class="nav-btn" id="btn-next" onclick="next()">Next →</button>
+    <button class="nav-btn" id="btn-prev" onclick="prev()">&#8592; Prev</button>
+    <button class="nav-btn" id="btn-next" onclick="next()">Next &#8594;</button>
   </div>
 </div>
 
@@ -158,150 +147,112 @@ const contacts = [
 ];
 
 function agentCard(a, animStyle) {
-  return `<div class="agent-card" style="${animStyle||''}">
-    <div class="agent-avatar" style="background:${a.bg};color:${a.tx}">${a.initials}</div>
-    <div class="agent-name">${a.name}</div>
-    <div class="agent-sub">Sales rep · In session</div>
-  </div>`;
+  return '<div class="agent-card" style="' + (animStyle||'') + '">'
+    + '<div class="agent-avatar" style="background:' + a.bg + ';color:' + a.tx + '">' + a.initials + '</div>'
+    + '<div class="agent-name">' + a.name + '</div>'
+    + '<div class="agent-sub">Sales rep &middot; In session</div>'
+    + '</div>';
 }
 
 function contactRow(c, opts) {
   opts = opts || {};
-  const op     = opts.dimmed ? 'opacity:0.25;' : '';
-  const locked = opts.locked;
-  const sub    = locked
-    ? `<div class="c-sub green"><i class="ti ti-lock" style="font-size:10px"></i> Claimed by ${opts.by}</div>`
-    : `<div class="c-sub">${c.tag}</div>`;
-  const right  = locked
-    ? `<span style="animation:checkPop 0.35s cubic-bezier(.34,1.56,.64,1) both"><i class="ti ti-circle-check" style="font-size:16px;color:#1d9e75"></i></span>`
-    : `<span class="c-tag" style="background:${c.tagBg};color:${c.tagTx}">${c.tag}</span>`;
-  return `<div class="contact-card ${locked?'locked':''}" style="${op}${opts.animStyle||''}">
-    <div class="c-avatar">${c.initials}</div>
-    <div style="flex:1;min-width:0"><div class="c-name">${c.name}</div>${sub}</div>
-    ${right}
-  </div>`;
+  var op     = opts.dimmed ? 'opacity:0.25;' : '';
+  var locked = opts.locked;
+  var sub    = locked
+    ? '<div class="c-sub green">&#128274; Claimed by ' + opts.by + '</div>'
+    : '<div class="c-sub">' + c.tag + '</div>';
+  var right  = locked
+    ? '<span style="animation:checkPop 0.35s cubic-bezier(.34,1.56,.64,1) both;font-size:16px;">&#10003;</span>'
+    : '<span class="c-tag" style="background:' + c.tagBg + ';color:' + c.tagTx + '">' + c.tag + '</span>';
+  return '<div class="contact-card ' + (locked ? 'locked' : '') + '" style="' + op + (opts.animStyle||'') + '">'
+    + '<div class="c-avatar">' + c.initials + '</div>'
+    + '<div style="flex:1;min-width:0"><div class="c-name">' + c.name + '</div>' + sub + '</div>'
+    + right
+    + '</div>';
 }
 
 function queuePanel(rows, animStyle) {
-  return `<div class="queue-panel" style="${animStyle||''}">
-    <div class="queue-header"><i class="ti ti-list"></i> Shared queue</div>
-    <div class="queue-body">${rows}</div>
-  </div>`;
+  return '<div class="queue-panel" style="' + (animStyle||'') + '">'
+    + '<div class="queue-header">&#9776; Shared queue</div>'
+    + '<div class="queue-body">' + rows + '</div>'
+    + '</div>';
 }
 
-const scenes = {
-  0() {
-    return `
-      <p class="scene-desc">Each rep gets contacts assigned upfront. Reps exhaust their batch and sit idle while others still have contacts.</p>
-      <div class="row-group">
-        ${agents.map((a, i) => `
-          <div style="flex:1">
-            <div class="section-label">${a.name}'s batch</div>
-            <div class="queue-panel">
-              ${[0,1,2].map(j => {
-                const done = i === 0 && j < 2;
-                return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,0.06);${done?'opacity:0.3':''}">
-                  <div style="width:6px;height:6px;border-radius:50%;background:${done?'#b4b2a9':'#1d9e75'};flex-shrink:0"></div>
-                  <span style="font-size:12px;color:${done?'#888780':'#1a1a18'}">Contact ${i*3+j+1}</span>
-                  ${done ? '<span style="margin-left:auto;font-size:10px;color:#888780">done</span>' : ''}
-                </div>`;
-              }).join('')}
-              <div style="padding:8px 10px;display:flex;align-items:center;gap:6px">
-                ${i === 0
-                  ? `<i class="ti ti-hourglass" style="font-size:12px;color:#e24b4a"></i><span style="font-size:11px;color:#a32d2d">Idle — batch done</span>`
-                  : `<span style="font-size:11px;color:#888780">In progress...</span>`}
-              </div>
-            </div>
-          </div>`).join('')}
-      </div>
-      <div class="info-bar amber">
-        <i class="ti ti-alert-triangle" style="font-size:14px;flex-shrink:0;margin-top:1px"></i>
-        High-value contacts go to whoever was next in assignment order — not best-fit
-      </div>`;
+var scenes = {
+  0: function() {
+    var html = '<p class="scene-desc">Each rep gets contacts assigned upfront. Reps exhaust their batch and sit idle while others still have contacts.</p>';
+    html += '<div class="row-group">';
+    agents.forEach(function(a, i) {
+      html += '<div style="flex:1"><div class="section-label">' + a.name + '\'s batch</div><div class="queue-panel">';
+      [0,1,2].forEach(function(j) {
+        var done = i === 0 && j < 2;
+        html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,0.06);' + (done ? 'opacity:0.3;' : '') + '">'
+          + '<div style="width:6px;height:6px;border-radius:50%;background:' + (done ? '#b4b2a9' : '#1d9e75') + ';flex-shrink:0"></div>'
+          + '<span style="font-size:12px;color:' + (done ? '#888780' : '#1a1a18') + '">Contact ' + (i*3+j+1) + '</span>'
+          + (done ? '<span style="margin-left:auto;font-size:10px;color:#888780">done</span>' : '')
+          + '</div>';
+      });
+      html += '<div style="padding:8px 10px;display:flex;align-items:center;gap:6px">';
+      if (i === 0) {
+        html += '<span style="font-size:11px;color:#a32d2d">&#9203; Idle &mdash; batch done</span>';
+      } else {
+        html += '<span style="font-size:11px;color:#888780">In progress...</span>';
+      }
+      html += '</div></div></div>';
+    });
+    html += '</div>';
+    html += '<div class="info-bar amber"><span style="flex-shrink:0;font-size:14px;">&#9888;</span> High-value contacts go to whoever was next in assignment order &mdash; not best-fit</div>';
+    return html;
   },
 
-  1() {
-    return `
-      <p class="scene-desc">One shared list for all agents. Contacts claimed dynamically as calls finish — fairer, faster, more efficient.</p>
-      <div class="row-group">
-        <div style="display:flex;flex-direction:column;gap:8px">
-          ${agents.map(a => agentCard(a)).join('')}
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:28px">
-          <span class="arrow-pulse">→</span>
-          <span style="font-size:10px;color:#888780">claim</span>
-          <span class="arrow-pulse" style="animation-delay:0.35s">→</span>
-        </div>
-        ${queuePanel(contacts.map(c => contactRow(c)).join(''))}
-      </div>
-      <div class="info-bar green">
-        <i class="ti ti-circle-check" style="font-size:14px;flex-shrink:0;margin-top:1px"></i>
-        No rep sits idle. No contact skipped by assignment order.
-      </div>`;
+  1: function() {
+    var rows = contacts.map(function(c) { return contactRow(c); }).join('');
+    return '<p class="scene-desc">One shared list for all agents. Contacts claimed dynamically as calls finish &mdash; fairer, faster, more efficient.</p>'
+      + '<div class="row-group">'
+      + '<div style="display:flex;flex-direction:column;gap:8px">' + agents.map(function(a){ return agentCard(a); }).join('') + '</div>'
+      + '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:28px">'
+      + '<span class="arrow-pulse">&#8594;</span>'
+      + '<span style="font-size:10px;color:#888780">claim</span>'
+      + '<span class="arrow-pulse" style="animation-delay:0.35s">&#8594;</span>'
+      + '</div>'
+      + queuePanel(rows)
+      + '</div>'
+      + '<div class="info-bar green"><span style="flex-shrink:0;">&#10003;</span> No rep sits idle. No contact skipped by assignment order.</div>';
   },
 
-  2() {
-    return `
-      <p class="scene-desc">But a shared queue creates a hard problem: two reps finish a call at the same moment and both reach for the same contact.</p>
-      <div class="row-group">
-        <div style="animation:reachLeft 1.8s ease-in-out 0.5s both">${agentCard(agents[0])}</div>
-        <div style="flex:1">
-          <div class="queue-panel">
-            <div class="queue-header"><i class="ti ti-list"></i> Shared queue</div>
-            <div class="queue-body">
-              <div style="animation:shake 0.5s ease-in-out 2.2s both">${contactRow(contacts[0])}</div>
-              ${contacts.slice(1).map(c => contactRow(c, {dimmed:true})).join('')}
-              <div style="display:flex;align-items:center;gap:6px;padding:4px 2px 0">
-                <i class="ti ti-alert-circle" style="font-size:12px;color:#e24b4a"></i>
-                <span style="font-size:11px;color:#a32d2d">Two reps claiming simultaneously</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div style="animation:reachRight 1.8s ease-in-out 0.5s both">${agentCard(agents[1])}</div>
-      </div>
-      <div class="info-bar gray">
-        <div>
-          <div class="info-bar-title">Three hard problems this creates</div>
-          <ul>
-            <li>Two reps dialing the same person at once</li>
-            <li>Queue preview unreliable — contacts vanish mid-view</li>
-            <li>One rep's sort change reshuffles the queue for everyone</li>
-          </ul>
-        </div>
-      </div>`;
+  2: function() {
+    var topRow = '<div style="animation:shake 0.5s ease-in-out 2.2s both">' + contactRow(contacts[0]) + '</div>';
+    var rest = contacts.slice(1).map(function(c){ return contactRow(c, {dimmed:true}); }).join('');
+    var warning = '<div style="display:flex;align-items:center;gap:6px;padding:4px 2px 0"><span style="font-size:12px;color:#e24b4a">&#9888;</span><span style="font-size:11px;color:#a32d2d">Two reps claiming simultaneously</span></div>';
+    var panel = '<div class="queue-panel"><div class="queue-header">&#9776; Shared queue</div><div class="queue-body">' + topRow + rest + warning + '</div></div>';
+    return '<p class="scene-desc">But a shared queue creates a hard problem: two reps finish a call at the same moment and both reach for the same contact.</p>'
+      + '<div class="row-group">'
+      + '<div style="animation:reachLeft 1.8s ease-in-out 0.5s both">' + agentCard(agents[0]) + '</div>'
+      + '<div style="flex:1">' + panel + '</div>'
+      + '<div style="animation:reachRight 1.8s ease-in-out 0.5s both">' + agentCard(agents[1]) + '</div>'
+      + '</div>'
+      + '<div class="info-bar gray"><div><div class="info-bar-title">Three hard problems this creates</div><ul><li>Two reps dialing the same person at once</li><li>Queue preview unreliable &mdash; contacts vanish mid-view</li><li>One rep\'s sort change reshuffles the queue for everyone</li></ul></div></div>';
   },
 
-  3() {
-    return `
-      <p class="scene-desc">Contact locking: the moment a rep's line goes free, the system claims the next contact exclusively — removing it from every other rep's view instantly.</p>
-      <div class="row-group">
-        <div style="animation:slideLeft 0.4s ease-out both">${agentCard(agents[0])}</div>
-        ${queuePanel(`
-          <div style="animation:lockIn 0.45s cubic-bezier(.34,1.56,.64,1) 0.4s both">
-            ${contactRow(contacts[0], {locked:true, by:'Kezia L.'})}
-          </div>
-          ${contacts.slice(1).map(c => contactRow(c)).join('')}
-        `, 'animation:slideLeft 0.4s ease-out 0.1s both')}
-        <div style="animation:slideRight 0.4s ease-out 0.1s both">${agentCard(agents[1])}</div>
-      </div>
-      <div class="info-bar green" style="flex-direction:column;align-items:flex-start">
-        <div class="info-bar-title">How locking works</div>
-        <ul>
-          <li>Contact removed from Ravi's view instantly — no collision possible</li>
-          <li>Preview is an approximation, not a commitment — communicated in UI</li>
-          <li>Admins set global sort; reps filter personally without affecting others</li>
-        </ul>
-      </div>`;
+  3: function() {
+    var locked = '<div style="animation:lockIn 0.45s cubic-bezier(.34,1.56,.64,1) 0.4s both">' + contactRow(contacts[0], {locked:true, by:'Kezia L.'}) + '</div>';
+    var rest = contacts.slice(1).map(function(c){ return contactRow(c); }).join('');
+    return '<p class="scene-desc">Contact locking: the moment a rep\'s line goes free, the system claims the next contact exclusively &mdash; removing it from every other rep\'s view instantly.</p>'
+      + '<div class="row-group">'
+      + '<div style="animation:slideLeft 0.4s ease-out both">' + agentCard(agents[0]) + '</div>'
+      + queuePanel(locked + rest, 'animation:slideLeft 0.4s ease-out 0.1s both')
+      + '<div style="animation:slideRight 0.4s ease-out 0.1s both">' + agentCard(agents[1]) + '</div>'
+      + '</div>'
+      + '<div class="info-bar green" style="flex-direction:column;align-items:flex-start"><div class="info-bar-title">How locking works</div><ul><li>Contact removed from Ravi\'s view instantly &mdash; no collision possible</li><li>Preview is an approximation, not a commitment &mdash; communicated in UI</li><li>Admins set global sort; reps filter personally without affecting others</li></ul></div>';
   }
 };
 
-let current = 0;
-const total  = 4;
+var current = 0;
+var total   = 4;
 
 function render(step) {
   document.getElementById('scene').innerHTML = scenes[step]();
-  for (let i = 0; i < total; i++) {
+  for (var i = 0; i < total; i++) {
     document.getElementById('pill-' + i).classList.toggle('active', i === step);
   }
   document.getElementById('btn-prev').disabled = step === 0;
